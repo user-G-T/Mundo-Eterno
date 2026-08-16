@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo Eterno ETEC - Lobby Central</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        :root {
+            --bg-dark: #0b0d14;
+            --card-bg: rgba(30, 41, 59, 0.65);
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Navbar Header */
+        .navbar {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+        .brand span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            padding: 9px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 9px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover {
+            background: #ef4444;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Hero Server Banner */
+        .hero-banner {
+            max-width: 1440px;
+            width: 95%;
+            margin: 20px auto 0 auto;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(16, 185, 129, 0.15) 100%),
+                        url('https://images.unsplash.com/photo-1627856013091-fed6e4e30025?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+            background-blend-mode: overlay;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 30px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-info h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-info p {
+            color: #cbd5e1;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .server-status-badge {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+
+        .btn-copy-ip {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-copy-ip:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard {
+            max-width: 1440px;
+            width: 95%;
+            margin: 24px auto;
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            gap: 24px;
+            flex: 1;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+
+        /* Card System */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 16px;
+            color: #f8fafc;
+        }
+
+        /* Big Launch Game Button */
+        .btn-play {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            font-size: 20px;
+            font-weight: 800;
+            width: 100%;
+            padding: 22px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .btn-play:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.6);
+            filter: brightness(1.1);
+        }
+
+        /* Chat System */
+        .chat-box {
+            height: 350px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-msg {
+            font-size: 14px;
+            line-height: 1.45;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 10px 14px;
+            border-radius: 10px;
+            word-break: break-word;
+        }
+
+        .chat-msg .sender {
+            font-weight: 700;
+            color: #818cf8;
+            margin-right: 6px;
+        }
+
+        .chat-msg .badge-chat {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 6px;
+            text-transform: uppercase;
+        }
+        .badge-chat-admin { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .badge-chat-member { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+
+        .chat-msg .time {
+            font-size: 11px;
+            color: #64748b;
+            float: right;
+            margin-left: 10px;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+            position: relative;
+        }
+
+        .emoji-btn {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            padding: 0 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        .emoji-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .emoji-popover {
+            position: absolute;
+            bottom: 50px;
+            left: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 50;
+        }
+        .emoji-item {
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px;
+            text-align: center;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+        .emoji-item:hover { background: rgba(255,255,255,0.1); }
+
+        /* Form Controls */
+        input {
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+
+        /* Voice Call Controls */
+        .voice-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-voice-toggle {
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-mute { background: #334155; color: #f8fafc; }
+        .btn-mute.active { background: #ef4444; color: #fff; }
+        .btn-leave { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .btn-leave:hover { background: #ef4444; color: #fff; }
+
+        .participant-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: #34d399;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.08);
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+        .participant-dot {
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: talkingGlow 1.5s infinite alternate;
+        }
+
+        @keyframes talkingGlow {
+            0% { box-shadow: 0 0 4px #10b981; }
+            100% { box-shadow: 0 0 12px #10b981, 0 0 20px #10b981; }
+        }
+
+        /* Post-it Mini Display */
+        .postit-mini {
+            background: #fef08a;
+            color: #0f172a;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 12px;
+            border-left: 5px solid #eab308;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            line-height: 1.4;
+        }
+
+        /* Quick Add Modal Form */
+        .quick-note-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        /* Admin Table */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-table th {
+            color: #94a3b8;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+
+        .btn-action {
+            padding: 5px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 4px;
+            font-weight: 700;
+        }
+        .btn-approve { background: #10b981; color: #fff; }
+        .btn-reject { background: #ef4444; color: #fff; }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-admin { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .badge-member { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 100;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="brand">⚔️ Mundo Eterno <span>ETEC</span></div>
+        <nav class="nav-links">
+            <a href="lobby.html" class="nav-btn active">🏠 Lobby & Call</a>
+            <a href="tarefas.html" class="nav-btn">📋 Post-its</a>
+            <a href="lousa.html" class="nav-btn">🎨 Lousa Interativa</a>
+        </nav>
+        <button class="btn-logout" onclick="logout()">Sair</button>
+    </header>
+
+    <!-- Hero Server Header Banner -->
+    <div class="hero-banner">
+        <div class="hero-info">
+            <div style="margin-bottom: 8px;">
+                <span class="server-status-badge">
+                    <span class="status-dot"></span> SERVIDOR ONLINE (1.8.x)
+                </span>
+            </div>
+            <h1>Servidor Oficial Mundo Eterno</h1>
+            <p>Jogue Minecraft com seus colegas da ETEC em tempo real!</p>
+        </div>
+        <button class="btn-copy-ip" onclick="copyServerIP()">
+            📋 Copiar IP: <b>jogar.mundoeterno.com</b>
+        </button>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard">
+
+        <!-- Left Sidebar: Profile & Voice Call -->
+        <aside>
+            <div class="card">
+                <div class="card-header">👤 Seu Perfil</div>
+                <div style="font-size: 20px; font-weight: 800; color: #fff;" id="profileNick">Carregando...</div>
+                <div style="margin-top: 8px;">
+                    <span id="profileRole" class="badge">...</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">🎙️ Call de Voz Multi-Amigos</div>
+                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Entre em uma sala para conversar por áudio com a turma:</p>
+                
+                <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                    <input type="text" id="roomInput" placeholder="Ex: sala-etec" value="sala-etec">
+                    <button class="btn" onclick="joinVoiceRoom()">Entrar</button>
+                </div>
+                
+                <div id="voiceStatus" style="font-size: 13px; color: #94a3b8; font-weight: 600;">Status: Fora de call</div>
+                
+                <div class="voice-controls" id="voiceControls" style="display: none;">
+                    <button class="btn-voice-toggle btn-mute" id="btnMute" onclick="toggleMute()">🎙️ Mutar</button>
+                    <button class="btn-voice-toggle btn-leave" onclick="leaveVoiceRoom()">🚪 Sair</button>
+                </div>
+
+                <div id="participantsContainer" style="margin-top: 16px; display: none;">
+                    <div style="font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 8px;">Participantes na call:</div>
+                    <div id="participantsList"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Column: Launch Game & Global Chat -->
+        <section>
+            <button class="btn-play" onclick="launchGame()">🎮 ENTRAR NO JOGO AGORA</button>
+
+            <div class="card">
+                <div class="card-header">💬 Chat Global do Servidor</div>
+                <div class="chat-box" id="chatBox"></div>
+                
+                <div class="chat-input-container">
+                    <button class="emoji-btn" onclick="toggleEmojiPicker()" title="Adicionar Emojis">😀</button>
+                    
+                    <div class="emoji-popover" id="emojiPopover" style="display: none;">
+                        <span class="emoji-item" onclick="addEmoji('🎮')">🎮</span>
+                        <span class="emoji-item" onclick="addEmoji('⚔️')">⚔️</span>
+                        <span class="emoji-item" onclick="addEmoji('🔥')">🔥</span>
+                        <span class="emoji-item" onclick="addEmoji('😎')">😎</span>
+                        <span class="emoji-item" onclick="addEmoji('👍')">👍</span>
+                        <span class="emoji-item" onclick="addEmoji('🚀')">🚀</span>
+                        <span class="emoji-item" onclick="addEmoji('❤️')">❤️</span>
+                        <span class="emoji-item" onclick="addEmoji('💡')">💡</span>
+                        <span class="emoji-item" onclick="addEmoji('📌')">📌</span>
+                        <span class="emoji-item" onclick="addEmoji('🎨')">🎨</span>
+                        <span class="emoji-item" onclick="addEmoji('👏')">👏</span>
+                        <span class="emoji-item" onclick="addEmoji('🎉')">🎉</span>
+                    </div>
+
+                    <input type="text" id="chatInput" placeholder="Digite sua mensagem no chat..." onkeypress="if(event.key==='Enter') sendChat()">
+                    <button class="btn" onclick="sendChat()">Enviar</button>
+                </div>
+            </div>
+
+            <!-- Admin Panel (Visible for Admins only) -->
+            <div class="card" id="adminPanel" style="display: none; border: 1px solid rgba(239, 68, 68, 0.4);">
+                <div class="card-header" style="color: #fca5a5;">🛡️ Painel do Administrador</div>
+                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Gerencie aprovações e contas de alunos:</p>
+                
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nick</th>
+                            <th>Status</th>
+                            <th>Cargo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUserList"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Right Sidebar: Mini Post-its & Quick Note Creator -->
+        <aside>
+            <div class="card">
+                <div class="card-header">
+                    <span>📌 Notas & Post-its</span>
+                    <a href="tarefas.html" style="font-size: 12px; color: #818cf8; text-decoration: none; font-weight: 700;">Ver Quadro Full</a>
+                </div>
+
+                <div id="miniPostitContainer">
+                    <div style="font-size: 13px; color: #94a3b8;">Carregando notas...</div>
+                </div>
+
+                <div class="quick-note-box">
+                    <div style="font-size: 12px; font-weight: 700; color: #cbd5e1;">⚡ Adicionar Nota Rápida:</div>
+                    <input type="text" id="quickNoteInput" placeholder="Escreva uma nota rápida..." onkeypress="if(event.key==='Enter') addQuickNote()">
+                    <button class="btn" style="padding: 8px 12px; font-size: 13px;" onclick="addQuickNote()">📌 Publicar Nota</button>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <div id="audioContainer"></div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCi_lJkseXFUDbRUPnNyjSJz2bfTf7Edio",
+            authDomain: "mundo-eterno-etec.firebaseapp.com",
+            databaseURL: "https://mundo-eterno-etec-default-rtdb.firebaseio.com",
+            projectId: "mundo-eterno-etec",
+            storageBucket: "mundo-eterno-etec.firebasestorage.app",
+            messagingSenderId: "461086745721",
+            appId: "1:461086745721:web:bc8bf01b96799ddfc7e0a8"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let loggedUserKey = localStorage.getItem('loggedUser');
+        let currentUserData = null;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = 'toast show';
+            setTimeout(() => toast.className = 'toast', 2500);
+        }
+
+        function copyServerIP() {
+            navigator.clipboard.writeText('jogar.mundoeterno.com');
+            showToast('IP do servidor copiado!');
+        }
+
+        // 1. Session Control
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (!loggedUserKey) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            const snapshot = await db.ref(`users/${loggedUserKey}`).once('value');
+            if (!snapshot.exists()) { logout(); return; }
+
+            currentUserData = snapshot.val();
+            document.getElementById('profileNick').innerText = currentUserData.nick;
+            
+            const roleEl = document.getElementById('profileRole');
+            roleEl.innerText = currentUserData.role === 'admin' ? 'ADMINISTRADOR' : 'ALUNO';
+            roleEl.className = 'badge ' + (currentUserData.role === 'admin' ? 'badge-admin' : 'badge-member');
+
+            if (currentUserData.role === 'admin') {
+                document.getElementById('adminPanel').style.display = 'block';
+                loadAdminUserList();
+            }
+
+            initChat();
+            initMiniPostits();
+        });
+
+        // 2. Chat with Badges & Emoji Picker
+        function toggleEmojiPicker() {
+            const popover = document.getElementById('emojiPopover');
+            popover.style.display = popover.style.display === 'none' ? 'grid' : 'none';
+        }
+
+        function addEmoji(emoji) {
+            const input = document.getElementById('chatInput');
+            input.value += emoji;
+            toggleEmojiPicker();
+            input.focus();
+        }
+
+        function initChat() {
+            db.ref('global_chat').limitToLast(40).on('child_added', snapshot => {
+                const m = snapshot.val();
+                const box = document.getElementById('chatBox');
+                const badgeClass = m.role === 'admin' ? 'badge-chat-admin' : 'badge-chat-member';
+                const badgeText = m.role === 'admin' ? 'ADMIN' : 'ALUNO';
+
+                box.innerHTML += `
+                    <div class="chat-msg">
+                        <span class="time">${m.timestamp || ''}</span>
+                        <span class="badge-chat ${badgeClass}">${badgeText}</span>
+                        <span class="sender">${m.sender}:</span>
+                        <span>${m.text}</span>
+                    </div>`;
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            if (input.value.trim() && currentUserData) {
+                db.ref('global_chat').push({
+                    sender: currentUserData.nick,
+                    role: currentUserData.role || 'member',
+                    text: input.value.trim(),
+                    timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                });
+                input.value = '';
+            }
+        }
+
+        // 3. Voice Call (PeerJS)
+        let localStream = null;
+        let peer = null;
+        let currentRoom = null;
+        let myPeerId = null;
+        let isMuted = false;
+
+        async function joinVoiceRoom() {
+            const room = document.getElementById('roomInput').value.trim();
+            if (!room) return showToast("Insira o nome da sala!");
+
+            if (peer) leaveVoiceRoom();
+
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                myPeerId = currentUserData.nick.replace(/[^a-zA-Z0-9]/g, '') + '-' + Math.floor(Math.random() * 10000);
+                peer = new Peer(myPeerId);
+                currentRoom = room;
+
+                peer.on('open', (id) => {
+                    document.getElementById('voiceStatus').innerText = "🔊 Conectado na sala: " + room;
+                    document.getElementById('voiceControls').style.display = 'flex';
+                    document.getElementById('participantsContainer').style.display = 'block';
+
+                    db.ref(`calls/${room}/${id}`).set(currentUserData.nick);
+                    db.ref(`calls/${room}/${id}`).onDisconnect().remove();
+
+                    // Monitor participants
+                    db.ref(`calls/${room}`).on('value', snapshot => {
+                        const listEl = document.getElementById('participantsList');
+                        listEl.innerHTML = '';
+                        snapshot.forEach(child => {
+                            const nick = child.val();
+                            listEl.innerHTML += `
+                                <div class="participant-item">
+                                    <div class="participant-dot"></div>
+                                    <span>${nick}</span>
+                                </div>`;
+                        });
+                    });
+
+                    // Remove audio element when someone leaves
+                    db.ref(`calls/${room}`).on('child_removed', snapshot => {
+                        const removedPeerId = snapshot.key;
+                        const audioEl = document.getElementById('audio-' + removedPeerId);
+                        if (audioEl) audioEl.remove();
+                    });
+
+                    // Mesh connect to peers
+                    db.ref(`calls/${room}`).once('value', snapshot => {
+                        snapshot.forEach(child => {
+                            const otherPeerId = child.key;
+                            if (otherPeerId !== id) callPeer(otherPeerId);
+                        });
+                    });
+
+                    showToast("Conectado na call de voz!");
+                });
+
+                peer.on('call', call => {
+                    call.answer(localStream);
+                    call.on('stream', stream => attachAudio(call.peer, stream));
+                });
+
+            } catch (err) {
+                showToast("Permissão de microfone negada ou indisponível.");
+            }
+        }
+
+        function callPeer(targetPeerId) {
+            if (!peer || !localStream) return;
+            const call = peer.call(targetPeerId, localStream);
+            call.on('stream', stream => attachAudio(targetPeerId, stream));
+        }
+
+        function attachAudio(id, stream) {
+            let audio = document.getElementById('audio-' + id);
+            if (!audio) {
+                audio = document.createElement('audio');
+                audio.id = 'audio-' + id;
+                audio.autoplay = true;
+                document.getElementById('audioContainer').appendChild(audio);
+            }
+            audio.srcObject = stream;
+        }
+
+        function toggleMute() {
+            if (localStream) {
+                isMuted = !isMuted;
+                localStream.getAudioTracks().forEach(track => track.enabled = !isMuted);
+                const btn = document.getElementById('btnMute');
+                btn.innerText = isMuted ? "🔇 Desmutar" : "🎙️ Mutar";
+                btn.className = "btn-voice-toggle btn-mute " + (isMuted ? "active" : "");
+                showToast(isMuted ? "Microfone mutado" : "Microfone ativado");
+            }
+        }
+
+        function leaveVoiceRoom() {
+            if (currentRoom && myPeerId) {
+                db.ref(`calls/${currentRoom}/${myPeerId}`).remove();
+                db.ref(`calls/${currentRoom}`).off();
+            }
+            if (peer) { peer.destroy(); peer = null; }
+            if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+
+            document.getElementById('audioContainer').innerHTML = '';
+            document.getElementById('voiceStatus').innerText = "Status: Fora de call";
+            document.getElementById('voiceControls').style.display = 'none';
+            document.getElementById('participantsContainer').style.display = 'none';
+            currentRoom = null;
+            isMuted = false;
+            showToast("Saiu da call de voz");
+        }
+
+        // 4. Admin Panel
+        function loadAdminUserList() {
+            db.ref('users').on('value', snapshot => {
+                const tbody = document.getElementById('adminUserList');
+                tbody.innerHTML = '';
+                snapshot.forEach(child => {
+                    const u = child.val();
+                    const key = child.key;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><b>${u.nick}</b></td>
+                            <td><span style="color: ${u.status==='approved'?'#10b981':'#f59e0b'}">${u.status}</span></td>
+                            <td>${u.role}</td>
+                            <td>
+                                ${u.status !== 'approved' ? `<button class="btn-action btn-approve" onclick="approveUser('${key}')">Aprovar</button>` : ''}
+                                <button class="btn-action btn-reject" onclick="deleteUser('${key}')">Remover</button>
+                            </td>
+                        </tr>`;
+                });
+            });
+        }
+
+        function approveUser(key) { db.ref(`users/${key}`).update({ status: 'approved' }); showToast("Usuário aprovado!"); }
+        function deleteUser(key) { if(confirm("Deseja remover este usuário?")) { db.ref(`users/${key}`).remove(); showToast("Usuário removido."); } }
+
+        // 5. Mini Post-its & Quick Note
+        function initMiniPostits() {
+            db.ref('tasks').limitToLast(4).on('value', snapshot => {
+                const container = document.getElementById('miniPostitContainer');
+                container.innerHTML = '';
+                if(!snapshot.exists()) { container.innerHTML = '<div style="font-size:13px; color:#94a3b8;">Nenhuma nota fixada.</div>'; return; }
+                snapshot.forEach(child => {
+                    const t = child.val();
+                    container.innerHTML += `
+                        <div class="postit-mini">
+                            <div>${t.text}</div>
+                            <div style="font-size:10px; margin-top:4px; opacity:0.75;">👤 ${t.author || 'Aluno'}</div>
+                        </div>`;
+                });
+            });
+        }
+
+        function addQuickNote() {
+            const input = document.getElementById('quickNoteInput');
+            if (input.value.trim() && currentUserData) {
+                db.ref('tasks').push({
+                    text: input.value.trim(),
+                    author: currentUserData.nick,
+                    color: 'yellow',
+                    category: 'tarefas',
+                    likes: 0,
+                    pinned: false,
+                    date: new Date().toLocaleDateString([], {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})
+                });
+                input.value = '';
+                showToast("Nota rápida adicionada!");
+            }
+        }
+
+        function launchGame() {
+            if (currentUserData) window.location.href = `jogo.html?username=${encodeURIComponent(currentUserData.nick)}`;
+        }
+
+        function logout() {
+            leaveVoiceRoom();
+            localStorage.removeItem('loggedUser');
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

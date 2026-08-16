@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo Eterno ETEC - Autenticação</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        body {
+            background: #0b0d14;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated glowing background shapes */
+        .bg-glow-1 {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(0,0,0,0) 70%);
+            top: -100px;
+            left: -100px;
+            border-radius: 50%;
+            z-index: 0;
+            animation: pulseGlow 8s infinite alternate ease-in-out;
+        }
+        
+        .bg-glow-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(0,0,0,0) 70%);
+            bottom: -150px;
+            right: -150px;
+            border-radius: 50%;
+            z-index: 0;
+            animation: pulseGlow 10s infinite alternate-reverse ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.2) translate(30px, 30px); }
+        }
+
+        /* Auth Container */
+        .auth-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .logo-box {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo-icon {
+            font-size: 42px;
+            margin-bottom: 8px;
+            display: inline-block;
+            filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.6));
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.6);
+            color: #fff;
+            outline: none;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+            background: rgba(15, 23, 42, 0.9);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 14px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+        }
+        .toggle-pass:hover { color: #fff; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.6);
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .switch-btn {
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            margin-top: 20px;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .switch-btn:hover { color: #818cf8; text-decoration: underline; }
+
+        /* Notification Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 100;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        #toast.error { border-color: #ef4444; color: #fca5a5; }
+        #toast.success { border-color: #10b981; color: #6ee7b7; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo-box">
+                <span class="logo-icon">⚔️</span>
+                <h1 id="formTitle">Mundo Eterno ETEC</h1>
+                <p class="subtitle" id="formSubtitle">Acesse a plataforma e jogue com seus amigos</p>
+            </div>
+            
+            <div class="input-group">
+                <label for="authNick">Nick no Minecraft</label>
+                <div class="input-wrapper">
+                    <input type="text" id="authNick" placeholder="Ex: Gabriel_123" maxlength="16" autocomplete="off" onkeypress="if(event.key==='Enter') handleAuth()">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="authPass">Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" id="authPass" placeholder="******" onkeypress="if(event.key==='Enter') handleAuth()">
+                    <button type="button" class="toggle-pass" onclick="togglePasswordVisibility()">👁️</button>
+                </div>
+            </div>
+
+            <button class="btn-submit" id="btnSubmitAuth" onclick="handleAuth()">ENTRAR NO LOBBY</button>
+            <button type="button" class="switch-btn" id="btnSwitchMode" onclick="toggleAuthMode()">Não tem conta? Criar cadastro</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCi_lJkseXFUDbRUPnNyjSJz2bfTf7Edio",
+            authDomain: "mundo-eterno-etec.firebaseapp.com",
+            databaseURL: "https://mundo-eterno-etec-default-rtdb.firebaseio.com",
+            projectId: "mundo-eterno-etec",
+            storageBucket: "mundo-eterno-etec.firebasestorage.app",
+            messagingSenderId: "461086745721",
+            appId: "1:461086745721:web:bc8bf01b96799ddfc7e0a8"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let isRegisterMode = false;
+
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = 'show ' + type;
+            setTimeout(() => { toast.className = ''; }, 3500);
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('authPass');
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('formTitle').innerText = isRegisterMode ? "Solicitar Cadastro" : "Mundo Eterno ETEC";
+            document.getElementById('formSubtitle').innerText = isRegisterMode ? "Crie sua conta para aprovação do administrador" : "Acesse a plataforma e jogue com seus amigos";
+            document.getElementById('btnSubmitAuth').innerText = isRegisterMode ? "ENVIAR SOLICITAÇÃO" : "ENTRAR NO LOBBY";
+            document.getElementById('btnSwitchMode').innerText = isRegisterMode ? "Já tem conta? Entrar" : "Não tem conta? Criar cadastro";
+        }
+
+        async function handleAuth() {
+            const nick = document.getElementById('authNick').value.trim();
+            const pass = document.getElementById('authPass').value.trim();
+
+            if (!nick || !pass) return showToast("Preencha o Nick e a Senha!", "error");
+            if (nick.length < 3) return showToast("Nick deve ter pelo menos 3 caracteres!", "error");
+
+            const cleanNickKey = nick.toLowerCase().replace(/[^a-z0-9_]/g, '');
+
+            if (isRegisterMode) {
+                try {
+                    const nickSnap = await db.ref(`users/${cleanNickKey}`).once('value');
+                    if (nickSnap.exists()) return showToast("Este Nick já está cadastrado!", "error");
+
+                    const adminsPermitidos = ["admin", "gabriel", "dono"];
+                    const eAdmin = adminsPermitidos.includes(cleanNickKey);
+
+                    await db.ref(`users/${cleanNickKey}`).set({
+                        nick: nick,
+                        password: pass,
+                        role: eAdmin ? "admin" : "member",
+                        status: eAdmin ? "approved" : "pending",
+                        createdAt: Date.now()
+                    });
+
+                    showToast(eAdmin ? "Conta de Administrador criada!" : "Solicitação criada! Aguarde aprovação.", "success");
+                    toggleAuthMode();
+                } catch (error) {
+                    showToast("Erro ao cadastrar: " + error.message, "error");
+                }
+            } else {
+                try {
+                    const userSnap = await db.ref(`users/${cleanNickKey}`).once('value');
+                    if (!userSnap.exists()) return showToast("Usuário não encontrado!", "error");
+
+                    const userData = userSnap.val();
+                    if (userData.password !== pass) return showToast("Senha incorreta!", "error");
+
+                    localStorage.setItem('loggedUser', cleanNickKey);
+                    showToast("Login realizado com sucesso!", "success");
+                    setTimeout(() => { window.location.href = "lobby.html"; }, 600);
+                } catch (error) {
+                    showToast("Erro ao fazer login: " + error.message, "error");
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('loggedUser')) {
+                window.location.href = "lobby.html";
+            }
+        });
+    </script>
+</body>
+</html>
